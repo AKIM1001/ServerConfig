@@ -11,32 +11,34 @@ sock.listen(1)
 print('Wait for connection...')
 
 while True:
-
     try:
         conn, addr = sock.accept()
-    except KeyboardInterrupt:
         print('Connected with', addr)
-        raise SystemExit
+    except KeyboardInterrupt:
+        print("\nServer stopped")
+        break
 
-    data = ((conn.recv(1024)).decode()).split()
+    data = conn.recv(1024).decode().split()
 
     if not data:
         conn.close()
+        continue
 
-    else:
-        if data[0] in ['>', '->']:
-            if data[1] in ['/i', '/I']:
-                result = "".join([str(x) + ' ' for x in uname()])
-            elif data[1] in ['/c', '/C']:
-                try:
-                    with open(data[2]) as file:
-                        result = file.read()
-                except IndexError:
-                    result = "Error: name is False"
+    if data[0] in ['>', '->']:
+        if len(data) > 1 and data[1] in ['/i', '/I']:
+            result = " ".join(uname())
+        elif len(data) > 2 and data[1] in ['/c', '/C']:
+            try:
+                with open(data[2]) as file:
+                    result = file.read()
+            except (IndexError, FileNotFoundError):
+                result = "Error: file not found"
+        else:
+            result = popen(" ".join(data[1:])).read()
 
-            else:
-                result = "".join([x for x in popen(" ".join(data[1:]))])
-            conn.send(result.encode())
+        conn.sendall(result.encode())
 
-        elif data[0] in ['<', '<-']:
-            system(" ".join(data[1:]))
+    elif data[0] in ['<', '<-']:
+        system(" ".join(data[1:]))
+
+    conn.close()
