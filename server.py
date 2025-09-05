@@ -3,7 +3,7 @@ import socket
 
 sock = socket.socket()
 try:
-    sock.bind((socket.gethostbyname(socket.gethostname()), 9090))
+    sock.bind(("0.0.0.0", 9090))
 except:
     raise SystemExit
 
