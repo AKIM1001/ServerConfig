@@ -5,7 +5,7 @@ index = 0
 while True:
 
 	sock = socket.socket()
-	sock.connect(("10.0.2.15", 9090))
+	sock.connect(("192.168.100.14", 9090))
 
 	try:
 		command = input("$ ").split()
